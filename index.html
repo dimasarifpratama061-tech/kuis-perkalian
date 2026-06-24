@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Perkalian Seru!</title>
+    <style>
+        body { 
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; 
+            background-color: #f0fdf4; 
+            text-align: center; 
+            padding: 40px 20px; 
+            color: #333;
+        }
+        .container { 
+            background: white; 
+            padding: 35px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08); 
+            display: inline-block; 
+            width: 100%;
+            max-width: 480px;
+            border: 4px solid #4ade80;
+            box-sizing: border-box;
+            vertical-align: top;
+        }
+        
+        /* --- STYLE HALAMAN COVER/MENU --- */
+        .cover-title {
+            color: #16a34a;
+            font-size: 32px;
+            margin-bottom: 5px;
+            animation: bounce 2s infinite;
+        }
+        .cover-subtitle {
+            font-size: 18px;
+            color: #4b5563;
+            margin-bottom: 30px;
+        }
+        .menu-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn-menu {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #1d4ed8;
+            transition: all 0.1s;
+        }
+        .btn-menu:hover {
+            background-color: #2563eb;
+        }
+        .btn-menu:active {
+            box-shadow: 0 1px 0 #1d4ed8;
+            transform: translateY(4px);
+        }
+        .btn-kuning {
+            background-color: #eab308;
+            box-shadow: 0 5px 0 #a16207;
+        }
+        .btn-kuning:hover { background-color: #ca8a04; }
+        .btn-kuning:active { box-shadow: 0 1px 0 #a16207; }
+
+        /* --- STYLE HALAMAN KUIS --- */
+        .progress-text {
+            font-size: 16px;
+            color: #16a34a;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .visual-box {
+            background-color: #fef08a;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn-opsi { 
+            background-color: #f8fafc; 
+            color: #334155; 
+            border: 3px solid #cbd5e1; 
+            padding: 14px; 
+            font-size: 18px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-opsi:hover { 
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            transform: scale(1.02);
+        }
+        #penjelasan-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 15px;
+            display: none; 
+            text-align: left;
+            line-height: 1.6;
+        }
+        .benar { background-color: #dcfce7; border: 2px solid #22c55e; color: #14532d; }
+        .salah { background-color: #fee2e2; border: 2px solid #ef4444; color: #7f1d1d; }
+        
+        .btn-next {
+            margin-top: 20px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+        }
+        .btn-next:hover { background-color: #2563eb; }
+
+        /* Animasi Judul Lempar-lempar Lucu */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="cover-screen">
+    <div style="font-size: 60px; margin-bottom: 10px;">🎮</div>
+    <h1 class="cover-title">Petualangan Perkalian</h1>
+    <p class="cover-subtitle">Belajar Matematika Jadi Seru & Mudah! ✨</p>
+    
+    <div class="menu-box">
+        <button class="btn-menu" onclick="mulaiKuis()">🚀 Mulai Belajar</button>
+        <button class="btn-menu btn-kuning" onclick="tampilkanPetunjuk()">📖 Cara Bermain</button>
+    </div>
+</div>
+
+<div class="container" id="quiz-screen" style="display: none;">
+    <div class="progress-text" id="progress">Soal 1 dari 5</div>
+    <h2 style="color: #16a34a; margin-top: 0;" id="judul-soal">Nama Soal</h2>
+    <p style="font-size: 18px; line-height: 1.5;" id="cerita-soal">Cerita...</p>
+    
+    <div class="visual-box" id="visual-soal">
+        Visual...
+    </div>
+
+    <p style="font-size: 20px; font-weight: bold; margin-bottom: 5px;" id="tanya-soal">Soal...</p>
+    
+    <div class="options-container" id="options-box">
+        </div>
+    
+    <div id="penjelasan-box">
+        <strong id="status-jawaban" style="font-size: 18px;"></strong>
+        <p id="teks-penjelasan" style="margin: 8px 0 0 0; font-size: 16px;"></p>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="soalSelanjutnya()">Soal Selanjutnya ➡️</button>
+</div>
+
+<script>
+// Data Soal
+const daftarSoal = [
+    {
+        judul: "🍎 Soal 1: Kebun Apel",
+        cerita: "Ada <b>3 keranjang</b> buah di meja. <br>Setiap keranjang berisi <b>4 buah apel</b>.",
+        visual: "🧺 (🍎🍎🍎🍎)<br>🧺 (🍎🍎🍎🍎)<br>🧺 (🍎🍎🍎🍎)",
+        tanya: "Berapa total semua apel? (3 × 4)",
+        opsi: [ {teks: "A. 7", nilai: 7, benar: false}, {teks: "B. 12", nilai: 12, benar: true}, {teks: "C. 16", nilai: 16, benar: false} ],
+        penjelasanBenar: "Perkalian <b>3 × 4</b> artinya ada 3 kelompok yang masing-masing berisi 4 buah. <br>Jika dijumlahkan berulang: <b>4 + 4 + 4 = 12</b>.",
+        penjelasanSalah: "Ingat, perkalian adalah penjumlahan berulang. Ada 3 keranjang, masing-masing isinya 4. Coba hitung totalnya dengan menambahkan isi keranjang: <b>4 + 4 + 4 = ...</b>"
+    },
+    {
+        judul: "🐠 Soal 2: Akuarium Ikan",
+        cerita: "Dika memiliki <b>2 akuarium</b> kecil. <br>Setiap akuarium berisi <b>5 ekor ikan badut</b>.",
+        visual: "🐠🐠🐠🐠🐠 💧 🐠🐠🐠🐠🐠",
+        tanya: "Berapa jumlah semua ikan Dika? (2 × 5)",
+        opsi: [ {teks: "A. 8", nilai: 8, benar: false}, {teks: "B. 10", nilai: 10, benar: true}, {teks: "C. 15", nilai: 15, benar: false} ],
+        penjelasanBenar: "Perkalian <b>2 × 5</b> artinya ada 2 kelompok ikan yang masing-masing berisi 5 ekor. <br>Jika dijumlahkan berulang: <b>5 + 5 = 10</b>.",
+        penjelasanSalah: "Kurang tepat. Ada 2 akuarium, tiap akuarium ada 5 ikan. Yuk hitung totalnya dengan menjumlahkan kedua akuarium tersebut: <b>5 + 5 = ...</b>"
+    },
+    {
+        judul: "🍫 Soal 3: Berbagi Cokelat",
+        cerita: "Ibu membagikan cokelat kepada <b>4 orang anak</b>. <br>Setiap anak mendapatkan <b>3 batang cokelat</b>.",
+        visual: "👦(🍫🍫🍫) 👧(🍫🍫🍫)<br>👦(🍫🍫🍫) 👧(🍫🍫🍫)",
+        tanya: "Berapa banyak cokelat yang dibagikan Ibu? (4 × 3)",
+        opsi: [ {teks: "A. 12", nilai: 12, benar: true}, {teks: "B. 7", nilai: 7, benar: false}, {teks: "C. 14", nilai: 14, benar: false} ],
+        penjelasanBenar: "Perkalian <b>4 × 3</b> artinya ada 4 anak yang masing-masing memegang 3 cokelat. <br>Jika dijumlahkan berulang: <b>3 + 3 + 3 + 3 = 12</b>.",
+        penjelasanSalah: "Angka itu belum tepat. Ada 4 anak yang masing-masing punya 3 cokelat. Mari kita jumlahkan cokelat milik keempat anak tersebut: <b>3 + 3 + 3 + 3 = ...</b>"
+    },
+    {
+        judul: "🚗 Soal 4: Roda Mobil",
+        cerita: "Ada <b>5 buah mobil-mobilan</b> yang diparkir di lantai. <br>Kita tahu bahwa setiap mobil memiliki <b>4 buah roda</b>.",
+        visual: "🚗(4 roda) 🚗(4 roda) 🚗(4 roda)<br>🚗(4 roda) 🚗(4 roda)",
+        tanya: "Berapakah total semua roda mobil tersebut? (5 × 4)",
+        opsi: [ {teks: "A. 16", nilai: 16, benar: false}, {teks: "B. 18", nilai: 18, benar: false}, {teks: "C. 20", nilai: 20, benar: true} ],
+        penjelasanBenar: "Perkalian <b>5 × 4</b> artinya ada 5 mobil yang masing-masing punya 4 roda. <br>Jika dijumlahkan berulang: <b>4 + 4 + 4 + 4 + 4 = 20</b>.",
+        penjelasanSalah: "Belum benar. Ada 5 mobil, dan masing-masing punya 4 roda. Coba tambahkan angka 4 sebanyak 5 kali: <b>4 + 4 + 4 + 4 + 4 = ...</b>"
+    },
+    {
+        judul: "🌟 Soal 5: Bintang Hadiah",
+        cerita: "Siti mengerjakan <b>3 lembar tugas</b> matematika. <br>Guru memberikan <b>6 bintang</b> di setiap lembar tugasnya.",
+        visual: "📄(⭐⭐⭐⭐⭐⭐)<br>📄(⭐⭐⭐⭐⭐⭐)<br>📄(⭐⭐⭐⭐⭐⭐)",
+        tanya: "Berapa total bintang yang didapatkan Siti? (3 × 6)",
+        opsi: [ {teks: "A. 18", nilai: 18, benar: true}, {teks: "B. 15", nilai: 15, benar: false}, {teks: "C. 21", nilai: 21, benar: false} ],
+        penjelasanBenar: "Perkalian <b>3 × 6</b> artinya ada 3 lembar kertas yang masing-masing berisi 6 bintang. <br>Jika dijumlahkan berulang: <b>6 + 6 + 6 = 18</b>. Luar biasa!",
+        penjelasanSalah: "Hampir benar! Ada 3 lembar kertas, setiap lembar ada 6 bintang. Coba jumlahkan angka 6 sebanyak 3 kali: <b>6 + 6 + 6 = ...</b>"
+    }
+];
+
+let indexSekarang = 0;
+let skorTingkat = 0;
+let sudahJawab = false;
+
+// Fungsi Navigasi Halaman
+function mulaiKuis() {
+    document.getElementById("cover-screen").style.display = "none"; // Sembunyikan Cover
+    document.getElementById("quiz-screen").style.display = "inline-block"; // Tampilkan Kuis
+    tampilkanSoal();
+}
+
+function tampilkanPetunjuk() {
+    alert("📖 CARA BERMAIN:\n1. Baca cerita perkalian dengan seksama.\n2. Perhatikan visualisasi bantuan di kotak kuning.\n3. Pilih jawaban yang menurutmu paling tepat!\n4. Baca penjelasannya agar kamu semakin paham perkalian.");
+}
+
+// Fungsi Muat Soal
+function tampilkanSoal() {
+    sudahJawab = false;
+    document.getElementById("btn-next").style.display = "none";
+    document.getElementById("penjelasan-box").style.display = "none";
+    
+    let soal = daftarSoal[indexSekarang];
+    
+    document.getElementById("progress").innerHTML = "Soal " + (indexSekarang + 1) + " dari " + daftarSoal.length;
+    document.getElementById("judul-soal").innerHTML = soal.judul;
+    document.getElementById("cerita-soal").innerHTML = soal.cerita;
+    document.getElementById("visual-soal").innerHTML = soal.visual;
+    document.getElementById("tanya-soal").innerHTML = soal.tanya;
+    
+    let optionsBox = document.getElementById("options-box");
+    optionsBox.innerHTML = ""; 
+    
+    soal.opsi.forEach(function(item) {
+        let tombol = document.createElement("button");
+        tombol.className = "btn-opsi";
+        tombol.innerHTML = item.teks;
+        tombol.onclick = function() { cekJawaban(item.nilai, item.benar); };
+        optionsBox.appendChild(tombol);
+    });
+}
+
+function cekJawaban(angkaDipilih, isBenar) {
+    if (sudahJawab) return; 
+    sudahJawab = true;
+    
+    let soal = daftarSoal[indexSekarang];
+    let box = document.getElementById("penjelasan-box");
+    let statusTeks = document.getElementById("status-jawaban");
+    let penjelasanTeks = document.getElementById("teks-penjelasan");
+    
+    box.style.display = "block";
+    
+    if (isBenar) {
+        box.className = "benar";
+        statusTeks.innerHTML = "🎉 Hebat! Jawabanmu BENAR! 🌟";
+        penjelasanTeks.innerHTML = "<b>Penjelasan:</b><br>" + soal.penjelasanBenar;
+        skorTingkat += 20; 
+    } else {
+        box.className = "salah";
+        statusTeks.innerHTML = "💪 Ayo tetap semangat!";
+        penjelasanTeks.innerHTML = "<b>Kamu memilih " + angkaDipilih + " (Belum Tepat).</b><br><br><b>Penjelasan:</b><br>" + soal.penjelasanSalah;
+    }
+    
+    document.getElementById("btn-next").style.display = "inline-block";
+}
+
+function soalSelanjutnya() {
+    indexSekarang++;
+    if (indexSekarang < daftarSoal.length) {
+        tampilkanSoal();
+    } else {
+        let wadah = document.getElementById("quiz-screen");
+        wadah.innerHTML = `
+            <h2 style='color: #16a34a;'>🎮 Kuis Selesai! 🎮</h2>
+            <p style='font-size: 22px; font-weight: bold;'>Skor Kamu:</p>
+            <h1 style='font-size: 64px; color: #3b82f6; margin: 10px 0;'>${skorTingkat} / 100</h1>
+            <p style='font-size: 18px;'>${skorTingkat >= 80 ? '🌟 Hebat Sekali! Kamu sudah menguasai konsep perkalian!' : '💪 Keren! Ayo latihan lagi agar makin juara!'}</p>
+            <br>
+            <button class='btn-opsi' style='background-color:#4ade80; color:white; border:none;' onclick='location.reload()'>Main Lagi 🔄</button>
+        `;
+    }
+}
+</script>
+
+</body>
+</html>
